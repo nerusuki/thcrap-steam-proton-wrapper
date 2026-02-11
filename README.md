@@ -30,7 +30,7 @@ Also, with Steam Play/Proton, it is expected that you can run your games without
 
 Download the script, mark it as executable, and put under `/usr/local/bin/` (or somewhere that you find convenient):
 
-    curl -O https://raw.githubusercontent.com/tactikauan/thcrap-steam-proton-wrapper/master/thcrap_proton
+    curl -O https://raw.githubusercontent.com/nerusuki/thcrap-steam-proton-wrapper/master/thcrap_proton
     chmod +x thcrap_proton
     mv thcrap_proton /usr/local/bin
 
