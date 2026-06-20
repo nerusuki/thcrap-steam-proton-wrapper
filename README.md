@@ -1,5 +1,7 @@
 # thcrap-steam-proton-wrapper
+
 ## Introduction
+
 A wrapper script for launching the official Touhou games on Steam with the [Touhou Community Reliant Automatic Patcher](https://www.thpatch.net/) (thcrap), and optionally the [Vsync patch](https://en.touhouwiki.net/wiki/Game_Tools_and_Modifications#Vsync_Patches) (vpatch) and [thprac](https://github.com/touhouworldcup/thprac), from the Steam client using [Proton](<https://en.wikipedia.org/wiki/Proton_(software)>) on GNU/Linux.
 
 This script works by setting up and managing a global thcrap instance, launching the configuration tool when needed, all without user intervention.
@@ -15,9 +17,11 @@ On Linux, this isn't the case. Due to the compatibility layer used to run the ga
 Also, with Steam Play/Proton, it is expected that you can run your games without having to mess around with Wine. For Touhou, it's annoying having to fire up Wine to be able to set-up the translation patches, and then having no proper integration with Steam when trying to play the games.
 
 ## How to use
+
 [Here's a video tutorial](https://www.youtube.com/watch?v=6rZxeyILYmo) by [Maxmani](https://www.youtube.com/c/Maxmani).
 
 ### 1. Installation
+
 #### AUR
 
     yay -S thcrap-steam-proton-wrapper-git
@@ -35,11 +39,14 @@ Download the script, mark it as executable, and put under `/usr/local/bin/` (or 
     mv thcrap_proton /usr/local/bin
 
 ### 2. Editing the script (optional)
+
 If you have gone through the manual installation, you have the opportunity to change the following variables inside the script:
+
 - The `THCRAP_FOLDER` variable points to where the thcrap installation will be located. You can to change it, for example, if you want it to point to your current thcrap installation.
 - The `THCRAP_CONFIG` defines the config file that will be loaded when no other is specified in the launch options.
 
 ### 3. Setting the launch options
+
 Go to your Steam library -> right click the game -> Properties -> and edit the launch options to:
 
     thcrap_proton -- %command%
@@ -51,6 +58,7 @@ In case you have put your script outside `/usr/local/bin/`, you'll have to provi
 This is the base command, which will run the game with the default config.
 
 #### thcrap config file
+
 The default config is `THCRAP_CONFIG`, set to `en.js` if unmodified in the script.
 To change the config file loaded by thcrap, use the `-c` flag, like this:
 
@@ -63,6 +71,7 @@ After installation, you can find all installed configs at `$THCRAP_FOLDER/config
 **Note: the `%command%` always comes at the end**
 
 #### vpatch (optional)
+
 To enable vpatch for that game, include the `-v` flag, like this:
 
     thcrap_proton -v -- %command%
@@ -70,6 +79,7 @@ To enable vpatch for that game, include the `-v` flag, like this:
 **Note that this script does not install vpatch on it's own.**
 
 #### thprac (optional)
+
 To enable thprac for that game, use the `-p` flag, like this:
 
     thcrap_proton -p -- %command%
@@ -84,11 +94,13 @@ don't attach thprac to ongoing game when prompted and it will start a launcher.
 Then change language in thprac setting.
 
 #### Extra environment variables (optional)
+
 If you want to use any environment variables in your launch options, you can put them before the `%command%`, like this:
 
     thcrap_proton -- PROTON_USE_WINED3D=1 %command%
 
 ### 4. Running the game
+
 Upon first launch, the script will download and set-up a thcrap instance, if there's not one already, and then launch the configuration tool, so you can generate your config files.
 
 After that, when the thcrap loader window shows up, click on 'Settings and logs' and uncheck 'Keep the updater running in background', so Steam can correctly detect when the game is closed.
@@ -96,5 +108,7 @@ After that, when the thcrap loader window shows up, click on 'Settings and logs'
 And thats it!
 
 ## Advanced
+
 ### Debugging
+
 The script sends all it's output to `/tmp/thcrap_proton.log`, which includes the original and modified launch commands.
