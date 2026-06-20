@@ -24,11 +24,17 @@ Also, with Steam Play/Proton, it is expected that you can run your games without
 
 #### AUR
 
+See package [here](https://aur.archlinux.org/packages/thcrap-steam-proton-wrapper-git)
+
     yay -S thcrap-steam-proton-wrapper-git
 
 #### For Steam Flatpak
 
     flatpak install flathub com.valvesoftware.Steam.Utility.thcrap_steam_proton_wrapper
+
+#### Nix
+
+See instructions [here](https://search.nixos.org/packages?channel=unstable&query=thcrap-steam-proton-wrapper#show=thcrap-steam-proton-wrapper)
 
 #### Manual installation
 
