@@ -8,10 +8,9 @@ THCRAP_CONFIG=en.js
 THPRAC_FOLDER="$XDG_DATA_HOME/thprac"
 
 ZENITY=$(which zenity)
+LOG_FILE=/tmp/thcrap_proton.log
 
-echo "" > '/tmp/thcrap_proton.log'
-exec &>>'/tmp/thcrap_proton.log'
-exec 2>&1
+exec &> >(tee "$LOG_FILE")
 
 launch_config() {
     RUN=$(
