@@ -9,8 +9,9 @@ THPRAC_FOLDER="$XDG_DATA_HOME/thprac"
 
 ZENITY=$(which zenity)
 LOG_FILE=/tmp/thcrap_proton.log
+LOG_FILTER_REGEX="gameoverlayrenderer\.so|skipping destruction"
 
-exec &> >(tee "$LOG_FILE")
+exec &> >(grep -vE --line-buffered "$LOG_FILTER_REGEX" | tee "$LOG_FILE")
 
 launch_config() {
     RUN=$(
