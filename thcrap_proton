@@ -43,7 +43,7 @@ run_background() {
     done
 
     # Find and kill the thcrap_loader process
-    pkill -f "thcrap_loader.exe"
+    pkill thcrap_loader
 }
 
 while getopts "vp c:e:" flag; do
