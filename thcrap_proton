@@ -22,9 +22,17 @@ launch_config() {
     sh -c "$RUN"
 }
 
+safe_truncate() {
+    local string="$1"
+    local len="$2"
+    truncated=$(LC_ALL=C; printf "${string:0:len}")
+    iconv -c <<< "$truncated"
+}
+
 run_background() {
+    local exe=$(safe_truncate "$TH_EXE" 15)
     while [ -z "$TH_PID" ]; do
-        TH_PID=$(pgrep "^($TH_REGEX|custom\.exe)")
+        TH_PID=$(pgrep -i "^$exe")
         sleep 5
     done
 
@@ -60,7 +68,8 @@ echo "---------------------ORIGINAL COMMAND--------------------"
 echo "$COMMAND"
 echo "---------------------------------------------------------"
 
-[[ -n $(echo "$COMMAND" | grep -E 'custom\.exe$') ]] && IS_CUSTOM=1 || IS_CUSTOM=0
+TH_EXE=$(basename "${@: -1}")
+[[ "$TH_EXE" == "custom.exe" ]] && IS_CUSTOM=1 || IS_CUSTOM=0
 PROTON_CMD="${@: -3:1}"
 
 if [ ! -f "$THCRAP_FOLDER/thcrap.exe" ]; then
@@ -117,12 +126,10 @@ if [ "$USE_THPRAC" == 1 ]; then
     fi
 fi
 
-TH_REGEX="(th[0-9]+|東方紅魔郷)"
-
-if [ "$USE_VPATCH" == 1 ]; then
+if [[ "$USE_VPATCH" == 1 && "$IS_CUSTOM" == 0 ]]; then
     COMMAND=$(
         echo "$COMMAND" |
-        sed -r "s/$TH_REGEX\.exe/vpatch.exe/I"
+        sed -r "s/$TH_EXE/vpatch.exe/I"
     )
 fi
 
