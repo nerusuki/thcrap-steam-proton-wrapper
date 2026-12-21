@@ -23,27 +23,17 @@ launch_config() {
 }
 
 run_background() {
-    # Get PID while ensuring only the actual Touhou executable is chosen
-    while [ -z "$TH_PID" ]; do # Loop until a matching process is found
+    while [ -z "$TH_PID" ]; do
         TH_PID=$(pgrep "^($TH_REGEX|custom\.exe)")
         sleep 5
     done
 
-    if [[ "$USE_THPRAC" == 1 && -z $(echo "$COMMAND" | grep -E 'custom\.exe$') ]]; then
-        PROTON_CMD=$( echo "$COMMAND" | sed -n "s/^.*-- \(.*\) waitforexitandrun.*$/\\1/p" )
-        RUN_THPRAC="$PROTON_CMD run '$THPRAC_FOLDER/thprac.exe'"
-        echo "-----------------------THPRAC COMMAND--------------------"
-        echo "$RUN_THPRAC"
-        echo "---------------------------------------------------------"
-        sh -c "$RUN_THPRAC" &
+    if [[ "$USE_THPRAC" == 1 && "$IS_CUSTOM" == 0 ]]; then
+        "$PROTON_CMD" run "$THPRAC_FOLDER/thprac.exe" &
     fi
 
-    # Check if Touhou is still running
-    while ps -p $TH_PID > /dev/null; do
-        sleep 5
-    done
+    while ps -p $TH_PID > /dev/null; do sleep 1; done
 
-    # Find and kill the thcrap_loader process
     pkill thcrap_loader
 }
 
@@ -69,6 +59,9 @@ fi
 echo "---------------------ORIGINAL COMMAND--------------------"
 echo "$COMMAND"
 echo "---------------------------------------------------------"
+
+[[ -n $(echo "$COMMAND" | grep -E 'custom\.exe$') ]] && IS_CUSTOM=1 || IS_CUSTOM=0
+PROTON_CMD="${@: -3:1}"
 
 if [ ! -f "$THCRAP_FOLDER/thcrap.exe" ]; then
     ${ZENITY} --info --text="thcrap will now be installed in \"$THCRAP_FOLDER\"."
