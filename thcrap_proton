@@ -21,7 +21,14 @@ die() {
     exit 1
 }
 
+log_var() {
+    for var in "$@"; do
+        echo "$var: ${!var}"
+    done
+}
+
 launch_config() {
+    echo "Launching thcrap.exe"
     RUN=$(
         echo "$COMMAND" |
         sed -r "s@ waitforexitandrun.*@ waitforexitandrun '$THCRAP_FOLDER/thcrap.exe' --skip-search-games@"
@@ -42,12 +49,15 @@ run_background() {
         TH_PID=$(pgrep -i "^$exe")
         sleep 5
     done
+    log_var TH_PID
 
     if [[ "$USE_THPRAC" == 1 && "$IS_CUSTOM" == 0 ]]; then
+        echo "Launching thprac.exe"
         "$PROTON_CMD" run "$THPRAC_FOLDER/thprac.exe" &
     fi
 
     while ps -p $TH_PID > /dev/null; do sleep 1; done
+    echo "PID $TH_PID stopped"
 
     pkill thcrap_loader
 }
@@ -60,6 +70,8 @@ while getopts "vp c:e:" flag; do
         e) COMMAND=${OPTARG};; # Deprecated
     esac
 done
+
+log_var USE_VPATCH USE_THPRAC THCRAP_CONFIG
 
 if [ -z "$COMMAND" ]; then
     shift "$(($OPTIND -1))"
@@ -79,7 +91,10 @@ TH_EXE=$(basename "${@: -1}")
 [[ "$TH_EXE" == "custom.exe" ]] && IS_CUSTOM=1 || IS_CUSTOM=0
 PROTON_CMD="${@: -3:1}"
 
+log_var TH_EXE IS_CUSTOM PROTON_CMD
+
 if [ ! -f "$THCRAP_FOLDER/thcrap.exe" ]; then
+    echo "Beginning thcrap instalation"
     ${ZENITY} --info --text="thcrap will now be installed in \"$THCRAP_FOLDER\"."
     mkdir -p "$THCRAP_FOLDER"
     if [ ! -w "$THCRAP_FOLDER" ]; then
@@ -99,6 +114,8 @@ fi
 
 if [ ! -f "$THCRAP_FOLDER/config/$THCRAP_CONFIG" ]; then
     CONFIGS=$(ls -Qm "$THCRAP_FOLDER/config" || printf none)
+    log_var CONFIGS
+
     if ${ZENITY} --question --text="Config file \"$THCRAP_CONFIG\" not found (found: $CONFIGS). Would you like to launch the configuration tool?"; then
         launch_config
     fi
@@ -106,6 +123,8 @@ fi
 
 if [ "$USE_THPRAC" == 1 ]; then
     THPRAC_VERSION=$(LD_LIBRARY_PATH=/usr/lib64:/usr/lib curl --connect-timeout 5 -si https://github.com/touhouworldcup/thprac/releases/latest | grep location: | sed 's@.*/@@' | tr -d '[:space:]')
+    log_var THPRAC_VERSION
+
     if [[ -n "$THPRAC_VERSION" && ! -f "$THPRAC_FOLDER/thprac.$THPRAC_VERSION.exe" ]]; then
         # Install latest version
         mkdir -p "$THPRAC_FOLDER"
@@ -114,6 +133,7 @@ if [ "$USE_THPRAC" == 1 ]; then
         fi
         LD_LIBRARY_PATH=/usr/lib64:/usr/lib curl -L -f "https://github.com/touhouworldcup/thprac/releases/download/$THPRAC_VERSION/thprac.$THPRAC_VERSION.exe" -o "$THPRAC_FOLDER/thprac.$THPRAC_VERSION.exe" | ${ZENITY} --progress --pulsate --auto-close --text="Downloading \"thprac.$THPRAC_VERSION.exe\""
         if [ $? = 0 ]; then
+            echo "Installing thprac $THPRAC_VERSION"
             # Create a symlink to latest version
             ln -srf "$THPRAC_FOLDER/thprac.$THPRAC_VERSION.exe" "$THPRAC_FOLDER/thprac.exe"
             # Remove old versions, only keep the latest version
@@ -126,6 +146,8 @@ if [ "$USE_THPRAC" == 1 ]; then
         # no installed version
         die "thprac installation failed. Aborting"
     fi
+
+    echo "thprac version: $(basename $(readlink -f "$THPRAC_FOLDER/thprac.exe"))"
 fi
 
 if [[ "$USE_VPATCH" == 1 && "$IS_CUSTOM" == 0 ]]; then
