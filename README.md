@@ -93,11 +93,9 @@ To enable thprac for that game, use the `-p` flag, like this:
 The script will download and install thprac to `THPRAC_FOLDER`.
 Default location is `/home/$USER/.local/share/thprac`.
 
-Upon launching thprac will ask whether to apply to the ongoing game, if running game
-in full screen mode you may need to minimize the game to see the dialog box.
-To [change thprac language](https://github.com/touhouworldcup/thprac?tab=readme-ov-file#how-do-i-switch-language),
-don't attach thprac to ongoing game when prompted and it will start a launcher.
-Then change language in thprac setting.
+Upon launching, thprac will automatically apply to the ongoing game.
+To [change thprac language](https://github.com/touhouworldcup/thprac?tab=readme-ov-file#how-do-i-switch-languages),
+you can use the in-game shortcuts.
 
 #### Extra environment variables (optional)
 
