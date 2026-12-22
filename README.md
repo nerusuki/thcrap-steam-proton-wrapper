@@ -107,9 +107,13 @@ If you want to use any environment variables in your launch options, you can put
 
 Upon first launch, the script will download and set-up a thcrap instance, if there's not one already, and then launch the configuration tool, so you can generate your config files.
 
-After that, when the thcrap loader window shows up, click on 'Settings and logs' and uncheck 'Keep the updater running in background', so Steam can correctly detect when the game is closed.
+This step only needs to be done once, as the same configuration can be used across different games.
 
 And thats it!
+
+#### Creating additional configs (optional)
+
+To create an additional config, [change the thcrap config](#thcrap-config-file) to one that doesn't exist, and a prompt will appear asking to launch the configuration tool.
 
 ## Advanced
 
