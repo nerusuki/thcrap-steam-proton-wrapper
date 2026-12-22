@@ -70,7 +70,7 @@ while getopts "vp c:e:" flag; do
     esac
 done
 
-log_var USE_VPATCH USE_THPRAC THCRAP_CONFIG
+log_var USE_VPATCH USE_THPRAC THCRAP_CONFIG DISABLE_THCRAP
 
 shift "$(($OPTIND -1))"
 COMMAND=''
@@ -154,10 +154,12 @@ if [[ "$USE_VPATCH" == 1 && "$IS_CUSTOM" == 0 ]]; then
     )
 fi
 
-COMMAND=$(
-    echo "$COMMAND" |
-    sed -r "s@ waitforexitandrun@& '$THCRAP_FOLDER/thcrap_loader.exe' $THCRAP_CONFIG@"
-)
+if [[ -z "$DISABLE_THCRAP" ]]; then
+    COMMAND=$(
+        echo "$COMMAND" |
+        sed -r "s@ waitforexitandrun@& '$THCRAP_FOLDER/thcrap_loader.exe' $THCRAP_CONFIG@"
+    )
+fi
 
 echo "--------------------GENERATED COMMAND--------------------"
 echo "$COMMAND"
