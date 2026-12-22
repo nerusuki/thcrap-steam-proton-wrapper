@@ -53,7 +53,7 @@ run_background() {
 
     if [[ "$USE_THPRAC" == 1 && "$IS_CUSTOM" == 0 ]]; then
         echo "Launching thprac.exe"
-        "$PROTON_CMD" run "$THPRAC_FOLDER/thprac.exe" &
+        "$PROTON_CMD" run "$THPRAC_FOLDER/thprac.exe" --attach &
     fi
 
     while ps -p $TH_PID > /dev/null; do sleep 1; done
