@@ -67,21 +67,18 @@ while getopts "vp c:e:" flag; do
         v) USE_VPATCH=1;;
         p) USE_THPRAC=1;;
         c) THCRAP_CONFIG=${OPTARG};;
-        e) COMMAND=${OPTARG};; # Deprecated
     esac
 done
 
 log_var USE_VPATCH USE_THPRAC THCRAP_CONFIG
 
-if [ -z "$COMMAND" ]; then
-    shift "$(($OPTIND -1))"
-    COMMAND=''
-    # Quote all arguments that contain whitespace
-    for i in "$@"; do
-        [[ $i =~ ( ) ]] && i=${i@Q}
-        COMMAND="$COMMAND $i"
-    done
-fi
+shift "$(($OPTIND -1))"
+COMMAND=''
+# Quote all arguments that contain whitespace
+for i in "$@"; do
+    [[ $i =~ ( ) ]] && i=${i@Q}
+    COMMAND="$COMMAND $i"
+done
 
 echo "---------------------ORIGINAL COMMAND--------------------"
 echo "$COMMAND"
