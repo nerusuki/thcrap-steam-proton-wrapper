@@ -14,6 +14,13 @@ unset LC_ALL
 
 exec &> >(grep -vE --line-buffered "$LOG_FILTER_REGEX" | tee "$LOG_FILE")
 
+die() {
+    local message="$1"
+    echo "ERROR: $message"
+    ${ZENITY} --error --text="$message"
+    exit 1
+}
+
 launch_config() {
     RUN=$(
         echo "$COMMAND" |
@@ -76,19 +83,16 @@ if [ ! -f "$THCRAP_FOLDER/thcrap.exe" ]; then
     ${ZENITY} --info --text="thcrap will now be installed in \"$THCRAP_FOLDER\"."
     mkdir -p "$THCRAP_FOLDER"
     if [ ! -w "$THCRAP_FOLDER" ]; then
-        ${ZENITY} --error --text="The directory \"$THCRAP_FOLDER\" could not be created or is not writable. Check your permissions and try again."
-        exit
+        die "The directory \"$THCRAP_FOLDER\" could not be created or is not writable. Check your permissions and try again."
     fi
     LD_LIBRARY_PATH=/usr/lib64:/usr/lib curl -L -f 'https://github.com/thpatch/thcrap/releases/latest/download/thcrap.zip' -o /tmp/thcrap.zip | ${ZENITY} --progress --pulsate --auto-close --text="Downloading thcrap.zip"
     if [ $? != 0 ] || [ ! -f "/tmp/thcrap.zip" ]; then
-        ${ZENITY} --error --text="Download failed. Aborting"
-        exit
+        die "Download failed. Aborting"
     fi
     if bsdtar -C "$THCRAP_FOLDER" -xf /tmp/thcrap.zip || unzip -d "$THCRAP_FOLDER" /tmp/thcrap.zip; then
         launch_config
     else
-        ${ZENITY} --error --text="Failed to extract archive. Make sure you have installed either unzip or bsdtar (libarchive). Aborting"
-        exit
+        die "Failed to extract archive. Make sure you have installed either unzip or bsdtar (libarchive). Aborting"
     fi
     rm /tmp/thcrap.zip
 fi
@@ -106,8 +110,7 @@ if [ "$USE_THPRAC" == 1 ]; then
         # Install latest version
         mkdir -p "$THPRAC_FOLDER"
         if [ ! -w "$THPRAC_FOLDER" ]; then
-            ${ZENITY} --error --text="The directory \"$THPRAC_FOLDER\" could not be created or is not writable. Check your permissions and try again."
-            exit
+            die "The directory \"$THPRAC_FOLDER\" could not be created or is not writable. Check your permissions and try again."
         fi
         LD_LIBRARY_PATH=/usr/lib64:/usr/lib curl -L -f "https://github.com/touhouworldcup/thprac/releases/download/$THPRAC_VERSION/thprac.$THPRAC_VERSION.exe" -o "$THPRAC_FOLDER/thprac.$THPRAC_VERSION.exe" | ${ZENITY} --progress --pulsate --auto-close --text="Downloading \"thprac.$THPRAC_VERSION.exe\""
         if [ $? = 0 ]; then
@@ -121,8 +124,7 @@ if [ "$USE_THPRAC" == 1 ]; then
     # Make sure thprac is installed
     if [ ! -f "$THPRAC_FOLDER/thprac.exe" ]; then
         # no installed version
-        ${ZENITY} --error --text="thprac installation failed. Aborting"
-        exit
+        die "thprac installation failed. Aborting"
     fi
 fi
 
