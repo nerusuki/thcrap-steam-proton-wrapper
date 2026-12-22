@@ -10,6 +10,7 @@ THPRAC_FOLDER="$XDG_DATA_HOME/thprac"
 ZENITY=$(which zenity)
 LOG_FILE=/tmp/thcrap_proton.log
 LOG_FILTER_REGEX="gameoverlayrenderer\.so|skipping destruction"
+unset LC_ALL
 
 exec &> >(grep -vE --line-buffered "$LOG_FILTER_REGEX" | tee "$LOG_FILE")
 
@@ -24,7 +25,7 @@ launch_config() {
 run_background() {
     # Get PID while ensuring only the actual Touhou executable is chosen
     while [ -z "$TH_PID" ]; do # Loop until a matching process is found
-        TH_PID=$(grep -Er "\(($TH_REGEX|custom\.exe)" /proc/*/stat | sed "s/.*:\([0-9]\+\).*/\\1/")
+        TH_PID=$(pgrep "^($TH_REGEX|custom\.exe)")
         sleep 5
     done
 
@@ -64,9 +65,6 @@ if [ -z "$COMMAND" ]; then
         COMMAND="$COMMAND $i"
     done
 fi
-
-# Format byte-encoded characters back to text
-COMMAND=$(printf "$COMMAND")
 
 echo "---------------------ORIGINAL COMMAND--------------------"
 echo "$COMMAND"
